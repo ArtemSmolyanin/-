@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Конвейер - Панель управления</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .controls {
+            padding: 30px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            background: #f8f9fa;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            min-width: 150px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60, #229954);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(39, 174, 96, 0.3);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(243, 156, 18, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .data-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .data-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .data-title {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .data-timestamp {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9em;
+            letter-spacing: 0.5px;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .summary-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .summary-label {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .error {
+            background: #e74c3c;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .success {
+            background: #27ae60;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .demo-notice {
+            background: #f39c12;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Конвейер</h1>
+            <p>Панель управления и мониторинга данных</p>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-primary" onclick="loadEntryData()" id="entryBtn">
+                📥 Entry Data
+            </button>
+            <button class="btn btn-success" onclick="loadExitData()" id="exitBtn">
+                📤 Exit Data
+            </button>
+            <button class="btn btn-warning" onclick="loadSummaryData()" id="summaryBtn">
+                📊 Summary Data
+            </button>
+        </div>
+
+        <div class="content" id="content">
+            <div class="demo-notice">
+                <h3>🎯 Демо-версия</h3>
+                <p>Это демонстрационная версия с тестовыми данными. Для работы с реальными данными запустите локальный сервер.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Демо-данные
+        const demoData = {
+            entry: {
+                run_id: 12345,
+                timestamp: "2025-08-08 19:30:00",
+                data: [
+                    { номер_крюка: 1, вес_кг: 25.5, время: "19:30:01" },
+                    { номер_крюка: 2, вес_кг: 28.3, время: "19:30:02" },
+                    { номер_крюка: 3, вес_кг: 22.1, время: "19:30:03" },
+                    { номер_крюка: 4, вес_кг: 26.8, время: "19:30:04" },
+                    { номер_крюка: 5, вес_кг: 24.7, время: "19:30:05" },
+                    { номер_крюка: 6, вес_кг: 29.2, время: "19:30:06" },
+                    { номер_крюка: 7, вес_кг: 23.4, время: "19:30:07" },
+                    { номер_крюка: 8, вес_кг: 27.9, время: "19:30:08" },
+                    { номер_крюка: 9, вес_кг: 21.6, время: "19:30:09" },
+                    { номер_крюка: 10, вес_кг: 25.3, время: "19:30:10" }
+                ]
+            },
+            exit: {
+                run_id: 12345,
+                timestamp: "2025-08-08 19:30:00",
+                data: [
+                    { номер_крюка: 1, вес_кг: 24.2, время: "19:30:11", вес_на_входе_кг: 25.5, усушка_кг: 1.3, усушка_процент: 5.1 },
+                    { номер_крюка: 2, вес_кг: 27.1, время: "19:30:12", вес_на_входе_кг: 28.3, усушка_кг: 1.2, усушка_процент: 4.2 },
+                    { номер_крюка: 3, вес_кг: 21.3, время: "19:30:13", вес_на_входе_кг: 22.1, усушка_кг: 0.8, усушка_процент: 3.6 },
+                    { номер_крюка: 4, вес_кг: 25.9, время: "19:30:14", вес_на_входе_кг: 26.8, усушка_кг: 0.9, усушка_процент: 3.4 },
+                    { номер_крюка: 5, вес_кг: 23.8, время: "19:30:15", вес_на_входе_кг: 24.7, усушка_кг: 0.9, усушка_процент: 3.6 },
+                    { номер_крюка: 6, вес_кг: 28.1, время: "19:30:16", вес_на_входе_кг: 29.2, усушка_кг: 1.1, усушка_процент: 3.8 },
+                    { номер_крюка: 7, вес_кг: 22.6, время: "19:30:17", вес_на_входе_кг: 23.4, усушка_кг: 0.8, усушка_процент: 3.4 },
+                    { номер_крюка: 8, вес_кг: 26.8, время: "19:30:18", вес_на_входе_кг: 27.9, усушка_кг: 1.1, усушка_процент: 3.9 },
+                    { номер_крюка: 9, вес_кг: 20.9, время: "19:30:19", вес_на_входе_кг: 21.6, усушка_кг: 0.7, усушка_процент: 3.2 },
+                    { номер_крюка: 10, вес_кг: 24.5, время: "19:30:20", вес_на_входе_кг: 25.3, усушка_кг: 0.8, усушка_процент: 3.2 }
+                ]
+            },
+            summary: {
+                run_id: 12345,
+                timestamp: "2025-08-08 19:30:20",
+                data: [
+                    { всего_крюков: 10, средние_потери_процент: 3.8, время: "19:30:20" }
+                ]
+            }
+        };
+
+        // Показ загрузки
+        function showLoading() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Загрузка данных...</p>
+                </div>
+            `;
+        }
+
+        // Форматирование времени
+        function formatTime(timeStr) {
+            return timeStr || 'Н/Д';
+        }
+
+        // Загрузка Entry данных
+        function loadEntryData() {
+            showLoading();
+            disableButtons();
+            
+            setTimeout(() => {
+                displayEntryData(demoData.entry);
+                enableButtons();
+            }, 1000);
+        }
+
+        // Загрузка Exit данных
+        function loadExitData() {
+            showLoading();
+            disableButtons();
+            
+            setTimeout(() => {
+                displayExitData(demoData.exit);
+                enableButtons();
+            }, 1000);
+        }
+
+        // Загрузка Summary данных
+        function loadSummaryData() {
+            showLoading();
+            disableButtons();
+            
+            setTimeout(() => {
+                displaySummaryData(demoData.summary);
+                enableButtons();
+            }, 1000);
+        }
+
+        // Отображение Entry данных
+        function displayEntryData(data) {
+            const content = document.getElementById('content');
+            
+            let html = `
+                <div class="data-container">
+                    <div class="data-header">
+                        <div class="data-title">📥 Entry Data</div>
+                        <div class="data-timestamp">Run ID: ${data.run_id} | ${data.timestamp}</div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>№ Крюка</th>
+                                    <th>Вес (кг)</th>
+                                    <th>Время</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+            `;
+
+            data.data.forEach(item => {
+                html += `
+                    <tr>
+                        <td>${item.номер_крюка}</td>
+                        <td>${item.вес_кг}</td>
+                        <td>${formatTime(item.время)}</td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            content.innerHTML = html;
+        }
+
+        // Отображение Exit данных
+        function displayExitData(data) {
+            const content = document.getElementById('content');
+            
+            let html = `
+                <div class="data-container">
+                    <div class="data-header">
+                        <div class="data-title">📤 Exit Data (с усушкой)</div>
+                        <div class="data-timestamp">Run ID: ${data.run_id} | ${data.timestamp}</div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>№ Крюка</th>
+                                    <th>Вес на выходе (кг)</th>
+                                    <th>Вес на входе (кг)</th>
+                                    <th>Усушка (кг)</th>
+                                    <th>Усушка (%)</th>
+                                    <th>Время</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+            `;
+
+            data.data.forEach(item => {
+                html += `
+                    <tr>
+                        <td>${item.номер_крюка}</td>
+                        <td>${item.вес_кг}</td>
+                        <td>${item.вес_на_входе_кг}</td>
+                        <td>${item.усушка_кг}</td>
+                        <td>${item.усушка_процент}%</td>
+                        <td>${formatTime(item.время)}</td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            content.innerHTML = html;
+        }
+
+        // Отображение Summary данных
+        function displaySummaryData(data) {
+            const content = document.getElementById('content');
+            
+            let html = `
+                <div class="data-container">
+                    <div class="data-header">
+                        <div class="data-title">📊 Summary Data</div>
+                        <div class="data-timestamp">Run ID: ${data.run_id} | ${data.timestamp}</div>
+                    </div>
+            `;
+
+            if (data.data && data.data.length > 0) {
+                const summary = data.data[0];
+                html += `
+                    <div class="summary-card">
+                        <div class="summary-value">${summary.всего_крюков}</div>
+                        <div class="summary-label">Всего крюков в работе</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-value">${summary.средние_потери_процент}%</div>
+                        <div class="summary-label">Средние потери (усушка)</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-value">${formatTime(summary.время)}</div>
+                        <div class="summary-label">Время завершения</div>
+                    </div>
+                `;
+            }
+
+            html += '</div>';
+            content.innerHTML = html;
+        }
+
+        // Отключение кнопок
+        function disableButtons() {
+            document.getElementById('entryBtn').disabled = true;
+            document.getElementById('exitBtn').disabled = true;
+            document.getElementById('summaryBtn').disabled = true;
+        }
+
+        // Включение кнопок
+        function enableButtons() {
+            document.getElementById('entryBtn').disabled = false;
+            document.getElementById('exitBtn').disabled = false;
+            document.getElementById('summaryBtn').disabled = false;
+        }
+    </script>
+</body>
+</html>
